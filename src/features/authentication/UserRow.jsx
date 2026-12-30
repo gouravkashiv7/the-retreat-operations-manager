@@ -5,7 +5,7 @@ import Menus from "../../ui/Menus";
 import ConfirmDelete from "../../ui/ConfirmDelete";
 import { HiKey, HiTrash } from "react-icons/hi2";
 import { useDeleteUser } from "./useDeleteUser";
-import { useResetPassword } from "./useResetPassword";
+import ResetPasswordForm from "./ResetPasswordForm";
 import Avatar from "../../ui/Avatar";
 
 const Role = styled.div`
@@ -33,7 +33,6 @@ const FullName = styled.div`
 function UserRow({ user }) {
   const { id, email, role, full_name, avatar, created_at } = user;
   const { isDeleting, deleteUser } = useDeleteUser();
-  const { isResetting, resetPassword } = useResetPassword();
 
   const displayRole = role || "guest"; // Default role if null
 
@@ -51,21 +50,19 @@ function UserRow({ user }) {
             <Menus.Toggle id={id} />
 
             <Menus.List id={id}>
-              <Menus.Button
-                icon={<HiKey />}
-                onClick={
-                  () => resetPassword({ id, newPassword: "password123" }) // Simple reset default for this example
-                }
-                disabled={isResetting}
-              >
-                Reset Password
-              </Menus.Button>
+              <Modal.Open opens="reset-password">
+                <Menus.Button icon={<HiKey />}>Reset Password</Menus.Button>
+              </Modal.Open>
 
               <Modal.Open opens="delete">
                 <Menus.Button icon={<HiTrash />}>Delete</Menus.Button>
               </Modal.Open>
             </Menus.List>
           </Menus.Menu>
+
+          <Modal.Window name="reset-password">
+            <ResetPasswordForm userId={id} email={email} />
+          </Modal.Window>
 
           <Modal.Window name="delete">
             <ConfirmDelete

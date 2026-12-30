@@ -11,7 +11,7 @@ import Avatar from "../../ui/Avatar";
 import ConfirmDelete from "../../ui/ConfirmDelete";
 import { HiKey, HiTrash } from "react-icons/hi2";
 import { useDeleteUser } from "./useDeleteUser";
-import { useResetPassword } from "./useResetPassword";
+import ResetPasswordForm from "./ResetPasswordForm";
 
 const DesktopTable = styled.div`
   @media (max-width: 600px) {
@@ -102,7 +102,6 @@ const CardActions = styled.div`
 function UserMobileCard({ user }) {
   const { id, email, role, full_name, avatar, created_at } = user;
   const { isDeleting, deleteUser } = useDeleteUser();
-  const { isResetting, resetPassword } = useResetPassword();
   const displayRole = role || "guest";
 
   return (
@@ -127,21 +126,19 @@ function UserMobileCard({ user }) {
           <Menus.Menu>
             <Menus.Toggle id={id} />
             <Menus.List id={id}>
-              <Menus.Button
-                icon={<HiKey />}
-                onClick={() =>
-                  resetPassword({ id, newPassword: "password123" })
-                }
-                disabled={isResetting}
-              >
-                Reset Password
-              </Menus.Button>
+              <Modal.Open opens="reset-password">
+                <Menus.Button icon={<HiKey />}>Reset Password</Menus.Button>
+              </Modal.Open>
 
               <Modal.Open opens="delete">
                 <Menus.Button icon={<HiTrash />}>Delete</Menus.Button>
               </Modal.Open>
             </Menus.List>
           </Menus.Menu>
+
+          <Modal.Window name="reset-password">
+            <ResetPasswordForm userId={id} email={email} />
+          </Modal.Window>
 
           <Modal.Window name="delete">
             <ConfirmDelete
