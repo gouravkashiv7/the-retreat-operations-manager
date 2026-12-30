@@ -9,6 +9,14 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
+// Older bookings were saved as midnight in India, which is the day before in UTC
+const toIndiaDay = (value: string) => {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const hasZone = /(Z|[+-]\d{2}(:?\d{2})?)$/.test(value);
+  const time = new Date(hasZone ? value : `${value}Z`).getTime();
+  return new Date(time + 5.5 * 60 * 60 * 1000).toISOString().split("T")[0];
+};
+
 serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -81,8 +89,8 @@ serve(async (req: Request) => {
         return;
       }
 
-      const start = b.startDate.replace(/-/g, "").split("T")[0];
-      const end = b.endDate.replace(/-/g, "").split("T")[0];
+      const start = toIndiaDay(b.startDate).replace(/-/g, "");
+      const end = toIndiaDay(b.endDate).replace(/-/g, "");
       const summary =
         b.status === "blocked" || b.observations === "ADMIN_BLOCK"
           ? "Blocked by Admin"
