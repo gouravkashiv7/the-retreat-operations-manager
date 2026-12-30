@@ -277,7 +277,6 @@ function BookingDataBox({ booking }) {
     endDate,
     numNights,
     numGuests,
-    accommodationPrice,
     extrasPrice,
     totalPrice,
     hasBreakfast,
@@ -357,7 +356,7 @@ function BookingDataBox({ booking }) {
 
             {hasBreakfast &&
               ` (${formatCurrency(
-                accommodationPrice * numNights,
+                totalPrice - extrasPrice,
               )} accommodation + ${formatCurrency(extrasPrice)} breakfast)`}
           </DataItem>
 
