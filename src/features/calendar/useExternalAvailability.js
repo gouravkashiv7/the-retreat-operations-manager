@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import supabase from "../../services/supabase";
 
 /**
  * Fetches external availability from a Supabase Edge Function
@@ -20,24 +21,11 @@ export function useExternalAvailability(id, url, enabled = false) {
         const rawId = id.split("-")[1];
         const paramName = type === "room" ? "roomId" : "cabinId";
 
-        const response = await fetch(
-          `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/get-live-availability?${paramName}=${rawId}`,
-          {
-            method: "GET", // The function uses url.searchParams, so GET is appropriate
-            headers: {
-              Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-            },
-          },
+        const { data, error } = await supabase.functions.invoke(
+          `get-live-availability?${paramName}=${rawId}`,
+          { method: "GET" }, // The function reads url.searchParams
         );
-
-        if (!response.ok) {
-          const errText = await response.text();
-          throw new Error(
-            `Failed to fetch live availability: ${response.statusText} - ${errText}`,
-          );
-        }
-
-        const data = await response.json();
+        if (error) throw error;
 
         // Map the backend structure to the frontend structure
         // Backend returns: { blocked_dates: [{ startDate, endDate, source, ... }] }

@@ -412,7 +412,8 @@ entrypoint = "./functions/get-live-availability/index.ts"
 
 [functions.sync-external-bookings]
 enabled = true
-verify_jwt = true
+# The function checks for a secret key itself; the new keys are not JWTs
+verify_jwt = false
 import_map = "./functions/sync-external-bookings/deno.json"
 # Uncomment to specify a custom file path to the entrypoint.
 # Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx

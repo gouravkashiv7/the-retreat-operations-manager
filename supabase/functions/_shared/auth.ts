@@ -1,10 +1,12 @@
+import { getPublicKey } from "./keys.ts";
+
 // True only when the request carries the session of an admin or staff user.
-// The anon key alone is public, so it must not be enough to call these functions.
+// The public key alone is public, so it must not be enough to call these functions.
 export async function isStaffRequest(req: Request): Promise<boolean> {
   const res = await fetch(`${Deno.env.get("SUPABASE_URL")}/auth/v1/user`, {
     headers: {
       Authorization: req.headers.get("Authorization") ?? "",
-      apikey: Deno.env.get("SUPABASE_ANON_KEY") ?? "",
+      apikey: getPublicKey(),
     },
   });
   if (!res.ok) return false;
