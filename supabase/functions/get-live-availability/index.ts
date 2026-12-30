@@ -38,7 +38,7 @@ serve(async (req: Request) => {
       .select(
         "id, startDate, endDate, status, booking_rooms(roomId), booking_cabins(cabinId)",
       )
-      .in("status", ["confirmed", "unconfirmed", "blocked"])
+      .in("status", ["confirmed", "unconfirmed", "checked-in", "blocked"])
       .gte("endDate", today);
 
     if (bookingsError) throw bookingsError;

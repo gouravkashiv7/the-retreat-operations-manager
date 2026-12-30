@@ -19,7 +19,7 @@ import {
   HiOutlineRefresh,
 } from "react-icons/hi";
 import { useCreateBlock, useUnblock } from "./useCalendarBookings";
-import { formatCurrencyNoDecimals } from "../../utils/helpers";
+import { calculateDiscount, formatCurrencyNoDecimals } from "../../utils/helpers";
 import Spinner from "../../ui/Spinner";
 import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
@@ -548,7 +548,8 @@ function CalendarBox({
   }
 
   // Calculate daily rate for the selected item
-  const dailyRate = item.regularPrice - (item.discount || 0);
+  const dailyRate =
+    item.regularPrice - calculateDiscount(item.regularPrice, item.discount || 0);
 
   function handleDayClick(day, booking, displayStatus) {
     if (isBlocking || isUnblocking) return;

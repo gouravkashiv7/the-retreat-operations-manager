@@ -5,7 +5,7 @@ import { createOrder as createOrderApi } from "../../services/apiOrders";
 export function useCreateOrder() {
   const queryClient = useQueryClient();
 
-  const { mutate: createOrder, isLoading: isCreating } = useMutation({
+  const { mutate: createOrder, isPending: isCreating } = useMutation({
     mutationFn: createOrderApi,
     onSuccess: () => {
       toast.success("New order successfully created");

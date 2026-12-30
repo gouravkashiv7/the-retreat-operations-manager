@@ -69,7 +69,7 @@ function GuestsDetail() {
             placeholder="Search guests by name, email, or ID..."
             value={searchQuery}
             onChange={handleSearch}
-            isLoading={searchGuestsMutation.isLoading}
+            isLoading={searchGuestsMutation.isPending}
           />
 
           <Modal>

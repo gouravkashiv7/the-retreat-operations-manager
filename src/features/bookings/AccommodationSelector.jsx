@@ -28,6 +28,9 @@ import {
   NumberInputContainer,
 } from "./AccommodationSelector.styles";
 
+// Rooms and cabins have separate id sequences, so an id alone is ambiguous
+const keyOf = (acc) => `${acc.type}-${acc.id}`;
+
 function AccommodationSelector({ allAccommodations, onAccommodationsChange }) {
   const { isDarkMode } = useDarkMode();
   const theme = { darkMode: isDarkMode };
@@ -41,7 +44,7 @@ function AccommodationSelector({ allAccommodations, onAccommodationsChange }) {
   // Calculate totals with useMemo
   const { totalGuests, totalPrice } = useMemo(() => {
     const totalGuests = selectedAccommodations.reduce((total, acc) => {
-      return total + (guestCounts[acc.id] || 2); // Default to 2 guests
+      return total + (guestCounts[keyOf(acc)] || 2); // Default to 2 guests
     }, 0);
 
     const totalPrice = selectedAccommodations.reduce((total, acc) => {
@@ -52,7 +55,7 @@ function AccommodationSelector({ allAccommodations, onAccommodationsChange }) {
       const finalPrice = acc.regularPrice - discountAmount;
 
       // Use custom price if set, otherwise use calculated price
-      return total + (customPrices[acc.id] || finalPrice);
+      return total + (customPrices[keyOf(acc)] ?? finalPrice);
     }, 0);
 
     return { totalGuests, totalPrice };
@@ -89,18 +92,18 @@ function AccommodationSelector({ allAccommodations, onAccommodationsChange }) {
       setSelectedAccommodations(newSelected);
 
       // Clean up guest counts and custom prices for removed accommodations
-      const remainingIds = new Set(newSelected.map((acc) => acc.id));
+      const remainingIds = new Set(newSelected.map(keyOf));
       const newGuestCounts = { ...guestCounts };
       const newCustomPrices = { ...customPrices };
 
       Object.keys(newGuestCounts).forEach((id) => {
-        if (!remainingIds.has(parseInt(id))) {
+        if (!remainingIds.has(id)) {
           delete newGuestCounts[id];
         }
       });
 
       Object.keys(newCustomPrices).forEach((id) => {
-        if (!remainingIds.has(parseInt(id))) {
+        if (!remainingIds.has(id)) {
           delete newCustomPrices[id];
         }
       });
@@ -124,12 +127,12 @@ function AccommodationSelector({ allAccommodations, onAccommodationsChange }) {
       if (accommodationToRemove) {
         setGuestCounts((prev) => {
           const newCounts = { ...prev };
-          delete newCounts[accommodationToRemove.id];
+          delete newCounts[keyOf(accommodationToRemove)];
           return newCounts;
         });
         setCustomPrices((prev) => {
           const newPrices = { ...prev };
-          delete newPrices[accommodationToRemove.id];
+          delete newPrices[keyOf(accommodationToRemove)];
           return newPrices;
         });
       }
@@ -137,7 +140,7 @@ function AccommodationSelector({ allAccommodations, onAccommodationsChange }) {
     }
 
     const accommodation = allAccommodations.find(
-      (acc) => acc.id === parseInt(accommodationId)
+      (acc) => keyOf(acc) === accommodationId
     );
 
     if (accommodation) {
@@ -148,7 +151,7 @@ function AccommodationSelector({ allAccommodations, onAccommodationsChange }) {
       // Set default guest count to 2 for new selection
       setGuestCounts((prev) => ({
         ...prev,
-        [accommodation.id]: 2,
+        [keyOf(accommodation)]: 2,
       }));
 
       // Calculate initial price with discount
@@ -160,7 +163,7 @@ function AccommodationSelector({ allAccommodations, onAccommodationsChange }) {
       // Set initial custom price (same as calculated price)
       setCustomPrices((prev) => ({
         ...prev,
-        [accommodation.id]: finalPrice,
+        [keyOf(accommodation)]: finalPrice,
       }));
     }
   };
@@ -168,7 +171,7 @@ function AccommodationSelector({ allAccommodations, onAccommodationsChange }) {
   // Handle guest count change for a specific accommodation
   const handleGuestCountChange = (accommodationId, count) => {
     const accommodation = selectedAccommodations.find(
-      (acc) => acc.id === accommodationId
+      (acc) => keyOf(acc) === accommodationId
     );
     if (accommodation) {
       const newCount = Math.max(1, Math.min(accommodation.maxCapacity, count));
@@ -190,7 +193,8 @@ function AccommodationSelector({ allAccommodations, onAccommodationsChange }) {
 
   // Remove accommodation from a slot
   const removeAccommodation = (slotIndex) => {
-    const accommodationId = selectedAccommodations[slotIndex]?.id;
+    const removed = selectedAccommodations[slotIndex];
+    const accommodationId = removed && keyOf(removed);
     const newSelected = selectedAccommodations.filter(
       (_, index) => index !== slotIndex
     );
@@ -216,7 +220,7 @@ function AccommodationSelector({ allAccommodations, onAccommodationsChange }) {
       (acc) =>
         !selectedAccommodations.some(
           (selectedAcc, index) =>
-            index !== currentSlotIndex && selectedAcc.id === acc.id
+            index !== currentSlotIndex && keyOf(selectedAcc) === keyOf(acc)
         )
     );
   };
@@ -290,7 +294,7 @@ function AccommodationSelector({ allAccommodations, onAccommodationsChange }) {
                 <DetailItem>
                   <DetailLabel theme={theme}>Select Accommodation</DetailLabel>
                   <StyledSelect
-                    value={selectedAccommodation?.id || ""}
+                    value={selectedAccommodation ? keyOf(selectedAccommodation) : ""}
                     onChange={(e) =>
                       handleAccommodationSelect(slotIndex, e.target.value)
                     }
@@ -298,7 +302,7 @@ function AccommodationSelector({ allAccommodations, onAccommodationsChange }) {
                   >
                     <option value="">Choose an accommodation...</option>
                     {getAvailableAccommodations(slotIndex).map((acc) => (
-                      <option key={acc.id} value={acc.id}>
+                      <option key={keyOf(acc)} value={keyOf(acc)}>
                         {acc.name} ({acc.type}) - Capacity : {acc.maxCapacity}{" "}
                         guests
                       </option>
@@ -315,16 +319,16 @@ function AccommodationSelector({ allAccommodations, onAccommodationsChange }) {
                           theme={theme}
                           onClick={() => {
                             const current =
-                              guestCounts[selectedAccommodation.id] || 2;
+                              guestCounts[keyOf(selectedAccommodation)] || 2;
                             if (current > 1) {
                               handleGuestCountChange(
-                                selectedAccommodation.id,
+                                keyOf(selectedAccommodation),
                                 current - 1
                               );
                             }
                           }}
                           disabled={
-                            (guestCounts[selectedAccommodation.id] || 2) <= 1
+                            (guestCounts[keyOf(selectedAccommodation)] || 2) <= 1
                           }
                         >
                           -
@@ -334,10 +338,10 @@ function AccommodationSelector({ allAccommodations, onAccommodationsChange }) {
                           min="1"
                           max={selectedAccommodation.maxCapacity}
                           step="1"
-                          value={guestCounts[selectedAccommodation.id] || 2}
+                          value={guestCounts[keyOf(selectedAccommodation)] || 2}
                           onChange={(e) =>
                             handleGuestCountChange(
-                              selectedAccommodation.id,
+                              keyOf(selectedAccommodation),
                               parseInt(e.target.value) || 1
                             )
                           }
@@ -347,16 +351,16 @@ function AccommodationSelector({ allAccommodations, onAccommodationsChange }) {
                           theme={theme}
                           onClick={() => {
                             const current =
-                              guestCounts[selectedAccommodation.id] || 2;
+                              guestCounts[keyOf(selectedAccommodation)] || 2;
                             if (current < selectedAccommodation.maxCapacity) {
                               handleGuestCountChange(
-                                selectedAccommodation.id,
+                                keyOf(selectedAccommodation),
                                 current + 1
                               );
                             }
                           }}
                           disabled={
-                            (guestCounts[selectedAccommodation.id] || 2) >=
+                            (guestCounts[keyOf(selectedAccommodation)] || 2) >=
                             selectedAccommodation.maxCapacity
                           }
                         >
@@ -394,14 +398,13 @@ function AccommodationSelector({ allAccommodations, onAccommodationsChange }) {
                             type="number"
                             min="0"
                             value={
-                              customPrices[selectedAccommodation.id] ||
+                              customPrices[keyOf(selectedAccommodation)] ??
                               calculateFinalPrice(selectedAccommodation)
                             }
                             onChange={(e) =>
                               handleCustomPriceChange(
-                                selectedAccommodation.id,
-                                parseInt(e.target.value) ||
-                                  calculateFinalPrice(selectedAccommodation)
+                                keyOf(selectedAccommodation),
+                                parseInt(e.target.value)
                               )
                             }
                             theme={theme}

@@ -23,7 +23,7 @@ export function useCalendarBookings(startDate, endDate) {
 export function useCreateBlock() {
   const queryClient = useQueryClient();
 
-  const { mutate: blockRoom, isLoading: isBlocking } = useMutation({
+  const { mutate: blockRoom, isPending: isBlocking } = useMutation({
     mutationFn: createBlock,
     onSuccess: () => {
       toast.success("Room blocked successfully");
@@ -38,7 +38,7 @@ export function useCreateBlock() {
 export function useUnblock() {
   const queryClient = useQueryClient();
 
-  const { mutate: unblockRoom, isLoading: isUnblocking } = useMutation({
+  const { mutate: unblockRoom, isPending: isUnblocking } = useMutation({
     mutationFn: deleteBooking,
     onSuccess: () => {
       toast.success("Room opened successfully");

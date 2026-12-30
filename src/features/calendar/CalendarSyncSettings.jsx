@@ -83,7 +83,7 @@ function CalendarSyncSettings({ item, type }) {
   // Outbound URL (Generated)
   const outboundUrl = `${SUPABASE_FUNCTIONS_URL}/ical?${type === "room" ? "roomId" : "cabinId"}=${item.id}`;
 
-  const { mutate, isLoading } = useMutation({
+  const { mutate, isPending: isLoading } = useMutation({
     mutationFn: (newUrl) => {
       const updateFn = type === "room" ? updateRoomIcalUrl : updateCabinIcalUrl;
       return updateFn(item.id, newUrl);
@@ -163,7 +163,7 @@ function CalendarSyncSettings({ item, type }) {
             >
               {isLoading ? "Saving..." : "Save Sync URL"}
             </Button>
-            {item.ical_url && (
+            {item.icalUrl && (
               <Button
                 type="button"
                 variation="danger"

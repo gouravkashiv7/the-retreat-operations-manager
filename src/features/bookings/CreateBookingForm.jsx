@@ -1,5 +1,6 @@
 // components/bookings/CreateBookingForm.jsx
 import { useCallback, useState } from "react";
+import toast from "react-hot-toast";
 import Button from "../../ui/Button";
 import Spinner from "../../ui/Spinner";
 import { useGuestById } from "../guests/useGuests";
@@ -30,9 +31,12 @@ import { getRooms } from "../../services/apiRooms";
 import { getCabins } from "../../services/apiCabins";
 import AccommodationSelector from "./AccommodationSelector";
 import { useCreateBooking } from "./useCreateBooking";
+import { useSettings } from "../settings/useSettings";
 
 function CreateBookingForm({ onCloseModal }) {
   const { createBooking, isLoading: isCreating } = useCreateBooking();
+  const { settings } = useSettings();
+  const breakfastRate = settings?.breakfastPrice ?? 250;
   const [step, setStep] = useState(1);
   const [guestId, setGuestId] = useState("");
   const [bookingData, setBookingData] = useState({
@@ -159,8 +163,13 @@ function CreateBookingForm({ onCloseModal }) {
   const handleSubmit = (e) => {
     e.preventDefault();
 
+    if (bookingData.endDate <= bookingData.startDate) {
+      toast.error("Check-out date must be after the check-in date");
+      return;
+    }
+
     // Calculate prices
-    const breakfastPrice = bookingData.hasBreakfast ? bookingData.numGuests * 250 * bookingData.numNights : 0;
+    const breakfastPrice = bookingData.hasBreakfast ? bookingData.numGuests * breakfastRate * bookingData.numNights : 0;
     const accommodationPrice = accommodationData.totalPrice * bookingData.numNights;
     const extrasPrice = breakfastPrice;
     const finalTotalPrice = accommodationPrice + extrasPrice;
@@ -383,7 +392,7 @@ function CreateBookingForm({ onCloseModal }) {
                       handleBookingDataChange("hasBreakfast", e.target.checked)
                     }
                   />
-                  Include Breakfast (250 / guest)
+                  Include Breakfast ({breakfastRate} / guest)
                 </CheckboxLabel>
               </FormGroup>
               <FormGroup>

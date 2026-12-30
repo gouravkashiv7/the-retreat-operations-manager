@@ -28,7 +28,7 @@ function UpdateUserDataForm() {
 
   const [fullName, setFullName] = useState(currentFullName);
   const [avatar, setAvatar] = useState(null);
-  const { isLoading, updateUser } = useUpdateUser();
+  const { isUpdating: isLoading, updateUser } = useUpdateUser();
 
   function handleSubmit(e) {
     e.preventDefault();

@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import nodemailer from "npm:nodemailer";
+import { escapeHtml, isStaffRequest } from "../_shared/auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -18,21 +19,29 @@ serve(async (req) => {
   }
 
   try {
+    if (!(await isStaffRequest(req))) {
+      return new Response(JSON.stringify({ error: "Not authorized" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 403,
+      });
+    }
+
+    const body = await req.json();
+    const guestName = escapeHtml(body.guestName);
+    const bookingId = escapeHtml(body.bookingId);
+    const numNights = Number(body.numNights) || 0;
+    const numGuests = Number(body.numGuests) || 0;
     const { 
-      guestName, 
       guestEmail, 
-      bookingId,
       startDate, 
       endDate, 
-      numNights, 
-      numGuests,
       accommodations, // Array of objects { label, number, description, price } or strings (legacy)
       totalPrice,
       status, // "unconfirmed", "confirmed", or "checked-in"
       paymentType,
       amountPaid,
       isPaid: isPaidProp
-    } = await req.json();
+    } = body;
 
     const bookingStatus = status || "unconfirmed";
     const isConfirmed = bookingStatus === "confirmed" || bookingStatus === "checked-in";
@@ -69,19 +78,19 @@ serve(async (req) => {
           return `
           <tr>
             <td style="padding: 14px 16px; border-bottom: 1px solid #F0E6D6;">
-              <span style="font-weight: 700; font-size: 15px; color: ${brandDark};">${acc}</span>
+              <span style="font-weight: 700; font-size: 15px; color: ${brandDark};">${escapeHtml(acc)}</span>
             </td>
           </tr>`;
         }
 
-        const label = acc.label || "Room";
-        const number = acc.number || "—";
-        const description = acc.description 
+        const label = escapeHtml(acc.label || "Room");
+        const number = escapeHtml(acc.number || "—");
+        const description = escapeHtml(acc.description 
           ? (acc.description.length > 120 ? acc.description.substring(0, 120) + "..." : acc.description)
-          : "";
+          : "");
         
         // Fix: Multiply price by numNights if it's per night
-        const perNightPrice = acc.price || 0;
+        const perNightPrice = Number(acc.price) || 0;
         const totalAccPrice = perNightPrice * (numNights || 1);
         const priceDisplay = perNightPrice ? `₹${formatAccPrice(perNightPrice)} / night<br><span style="font-size: 13px; color: #888;">Total: ₹${formatAccPrice(totalAccPrice)}</span>` : "";
 

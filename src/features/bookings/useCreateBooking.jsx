@@ -5,7 +5,7 @@ import { createBooking as createBookingApi } from "../../services/apiBookings";
 export function useCreateBooking() {
   const queryClient = useQueryClient();
 
-  const { mutate: createBooking, isLoading } = useMutation({
+  const { mutate: createBooking, isPending: isLoading } = useMutation({
     mutationFn: createBookingApi,
     onSuccess: () => {
       toast.success("Booking successfully created");

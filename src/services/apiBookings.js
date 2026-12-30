@@ -121,7 +121,7 @@ export async function getBooking(id) {
     )
     .eq("id", id);
 
-  if (error) {
+  if (error || !data.length) {
     console.error(error);
     throw new Error("Booking not found");
   }
@@ -352,7 +352,7 @@ export async function createBooking(newBookingData) {
   // We don't await this to keep the UI responsive, or we can await it if we want to confirm success
   if (guestEmail) {
     const accommodationDetails = selectedAccommodations.map((acc) => {
-      const appliedPrice = customPrices?.[acc.id] || acc.price || 0;
+      const appliedPrice = customPrices?.[`${acc.type}-${acc.id}`] ?? acc.price ?? 0;
       return {
         label: acc.type === "cabin" ? "Cabin" : "Room",
         number: acc.name,

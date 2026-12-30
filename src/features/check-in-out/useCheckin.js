@@ -8,10 +8,12 @@ export function useCheckin() {
   const navigate = useNavigate();
 
   const { mutate: checkin, isPending: isCheckingIn } = useMutation({
-    mutationFn: ({ bookingId, breakfast }) =>
+    mutationFn: ({ bookingId, totalPrice, breakfast }) =>
       updateBooking(bookingId, {
         status: "checked-in",
         isPaid: true,
+        paymenttype: "full",
+        amountpaid: totalPrice,
         ...breakfast,
       }),
     onSuccess: (data) => {

@@ -15,10 +15,6 @@ export async function deleteRoom(id) {
 export async function createUpdateRoom(newRoom, id) {
   // Room-specific logic (can copy from cabins initially)
   const isImageFile = newRoom.image instanceof File;
-  const hasImagePath =
-    typeof newRoom.image === "string" &&
-    newRoom.image?.startsWith?.(supabaseUrl);
-
   let imagePath = newRoom.image;
   let imageName;
 
@@ -43,14 +39,15 @@ export async function createUpdateRoom(newRoom, id) {
   const { data, error } = await query.select().single();
   if (error) throw new Error("Room could not be created");
 
-  if (hasImagePath) return data;
+  if (!isImageFile) return data;
 
   const { error: storageError } = await supabase.storage
     .from("room-images") // Different bucket for rooms
     .upload(imageName, newRoom.image);
 
   if (storageError) {
-    await supabase.from("rooms").delete().eq("id", data.id);
+    // Only roll back a room we just created, never one being edited
+    if (!id) await supabase.from("rooms").delete().eq("id", data.id);
     console.error(storageError);
     throw new Error("Room image could not be uploaded");
   }

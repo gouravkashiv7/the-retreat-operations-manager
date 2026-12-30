@@ -21,10 +21,6 @@ export async function deleteCabin(id) {
 export async function createUpdateCabin(newCabin, id) {
   // 1. First, check if image is a File object or string
   const isImageFile = newCabin.image instanceof File;
-
-  const hasImagePath =
-    typeof newCabin.image === "string" &&
-    newCabin.image?.startsWith?.(supabaseUrl);
   let imagePath = newCabin.image;
   let imageName;
 
@@ -56,14 +52,15 @@ export async function createUpdateCabin(newCabin, id) {
   }
 
   // Upload image only if it's a File object
-  if (hasImagePath) return data;
+  if (!isImageFile) return data;
 
   const { error: storageError } = await supabase.storage
     .from("cabin-images")
     .upload(imageName, newCabin.image);
 
   if (storageError) {
-    await supabase.from("cabins").delete().eq("id", data.id);
+    // Only roll back a cabin we just created, never one being edited
+    if (!id) await supabase.from("cabins").delete().eq("id", data.id);
     console.error(storageError);
     throw new Error(
       "Cabin image could not be uploaded and the cabin was not created",

@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import nodemailer from "npm:nodemailer";
+import { escapeHtml, isStaffRequest } from "../_shared/auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -14,7 +15,16 @@ serve(async (req) => {
   }
 
   try {
-    const { guestName, guestEmail } = await req.json();
+    if (!(await isStaffRequest(req))) {
+      return new Response(JSON.stringify({ error: "Not authorized" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 403,
+      });
+    }
+
+    const body = await req.json();
+    const guestName = escapeHtml(body.guestName);
+    const guestEmail = body.guestEmail;
 
     if (!guestEmail) {
       throw new Error("Guest email is required.");

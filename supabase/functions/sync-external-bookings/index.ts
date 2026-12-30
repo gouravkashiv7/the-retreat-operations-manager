@@ -85,6 +85,10 @@ serve(async (req) => {
           throw new Error(`Fetch failed: ${response.status} - ${errorBody.substring(0, 100)}`);
         }
         const icalData = await response.text();
+        // An error page served with status 200 must not wipe the existing blocks
+        if (!icalData.includes("BEGIN:VCALENDAR")) {
+          throw new Error("Response is not an iCal feed");
+        }
 
         const veventRegex = /BEGIN:VEVENT[\s\S]*?END:VEVENT/g;
         let match;

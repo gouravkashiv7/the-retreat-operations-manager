@@ -1,3 +1,5 @@
+import { isStaffRequest } from "../_shared/auth.ts";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -17,6 +19,13 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
+    if (!(await isStaffRequest(req))) {
+      return new Response(JSON.stringify({ error: "Not authorized" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 403,
+      });
+    }
+
     const { images } = await req.json();
 
     if (!images || !Array.isArray(images) || images.length === 0) {

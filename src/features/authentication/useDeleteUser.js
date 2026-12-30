@@ -5,7 +5,7 @@ import { deleteUser as deleteUserApi } from "../../services/apiUsers";
 export function useDeleteUser() {
   const queryClient = useQueryClient();
 
-  const { isLoading: isDeleting, mutate: deleteUser } = useMutation({
+  const { isPending: isDeleting, mutate: deleteUser } = useMutation({
     mutationFn: deleteUserApi,
     onSuccess: () => {
       toast.success("User successfully deleted");

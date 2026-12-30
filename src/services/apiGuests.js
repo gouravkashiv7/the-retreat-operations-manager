@@ -233,10 +233,19 @@ export const apiGuests = {
 
   // Search guests
   async searchGuests(query) {
+    // Quote the value so commas and parentheses can't change the filter
+    const text = `"%${query.replace(/["\\]/g, "")}%"`;
+    const filters = [
+      `fullName.ilike.${text}`,
+      `email.ilike.${text}`,
+      `nationalId.ilike.${text}`,
+    ];
+    if (/^\d+$/.test(query.trim())) filters.push(`id.eq.${query.trim()}`);
+
     const { data, error } = await supabase
       .from("guests")
       .select("*")
-      .or(`fullName.ilike.%${query}%,email.ilike.%${query}%,nationalId.ilike.%${query}%,id.eq.${query}`)
+      .or(filters.join(","))
       .order("created_at", { ascending: false });
 
     if (error) throw new Error(error.message);

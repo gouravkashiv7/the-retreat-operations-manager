@@ -79,6 +79,7 @@ function CheckinBooking() {
     if (addBreakfast) {
       checkin({
         bookingId,
+        totalPrice: totalPrice + optionalBreakfastPrice,
         breakfast: {
           hasBreakfast: true,
           extrasPrice: optionalBreakfastPrice,
@@ -86,7 +87,7 @@ function CheckinBooking() {
         },
       });
     } else {
-      checkin({ bookingId, breakfast: {} });
+      checkin({ bookingId, totalPrice, breakfast: {} });
     }
   }
 

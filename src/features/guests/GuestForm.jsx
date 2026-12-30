@@ -104,7 +104,7 @@ function GuestForm({ guest, onCloseModal }) {
     }
   }, [selectedCountry, step, guest, hasIdAvailable]);
 
-  const isLoading = createGuestMutation.isLoading || updateGuestMutation.isLoading || isScanning;
+  const isLoading = createGuestMutation.isPending || updateGuestMutation.isPending || isScanning;
 
   const onSubmit = (data) => {
     const guestData = {

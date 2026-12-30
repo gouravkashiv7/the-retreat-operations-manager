@@ -55,7 +55,7 @@ serve(async (req: Request) => {
         "id, startDate, endDate, status, observations, booking_rooms(roomId), booking_cabins(cabinId)",
       )
       .in("status", ["confirmed", "checked-in", "blocked"])
-      .neq("observations", "ADMIN_BLOCK_UNCONFIRMED"); // Just in case any old unconfirmed blocks lingered
+      .or("observations.is.null,observations.neq.ADMIN_BLOCK_UNCONFIRMED"); // Just in case any old unconfirmed blocks lingered
 
     if (error) throw error;
 
