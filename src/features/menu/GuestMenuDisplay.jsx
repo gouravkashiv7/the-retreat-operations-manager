@@ -162,14 +162,19 @@ const PrintCategoryTitle = styled.h2`
   }
 `;
 
-const PrintMenuList = styled.ul`
+const PrintMenuColumns = styled.div`
+  display: flex;
+  gap: 4rem;
+`;
+
+const PrintMenuColumn = styled.ul`
+  flex: 1;
   list-style: none;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: 4rem;
-  row-gap: 1rem;
   padding: 0;
   margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 `;
 
 const PrintMenuItem = styled.li`
@@ -454,26 +459,88 @@ function GuestMenuDisplay() {
 
         {/* Categories inside the Print PDF */}
         {categories.map((category) => {
-          const itemsInSection = menuItems.filter(
-            (item) => item.category === category
+          const itemsInCategory = menuItems.filter(
+            (item) => item.category === category,
           );
 
-          if (itemsInSection.length === 0) return null;
+          // Group by item type (last word of name, e.g. "Parantha", "Sandwich")
+          // Aliases merge related types (e.g. Raita → Dahi, Pulao → Rice)
+          const typeAliases = { RAITA: "DAHI", PULAO: "RICE" };
+          const typeGroups = {};
+          itemsInCategory.forEach((item) => {
+            const words = item.name.trim().split(/\s+/);
+            const rawType = words[words.length - 1].toUpperCase();
+            const type = typeAliases[rawType] || rawType;
+            if (!typeGroups[type]) typeGroups[type] = [];
+            typeGroups[type].push(item);
+          });
+
+          // Sort items within each group by price, then order groups by their cheapest item
+          Object.values(typeGroups).forEach((group) =>
+            group.sort((a, b) => a.price - b.price),
+          );
+          const sortedGroups = Object.values(typeGroups).sort(
+            (a, b) => a[0].price - b[0].price,
+          );
+          if (sortedGroups.flat().length === 0) return null;
+
+          // Distribute groups by size (largest first) for balanced columns
+          const groupsBySize = [...sortedGroups].sort(
+            (a, b) => b.length - a.length,
+          );
+          const leftGroups = [];
+          const rightGroups = [];
+          let leftCount = 0;
+          let rightCount = 0;
+          groupsBySize.forEach((group) => {
+            if (leftCount <= rightCount) {
+              leftGroups.push(group);
+              leftCount += group.length;
+            } else {
+              rightGroups.push(group);
+              rightCount += group.length;
+            }
+          });
+
+          // Re-sort each column's groups by min price to keep price ordering
+          leftGroups.sort((a, b) => a[0].price - b[0].price);
+          rightGroups.sort((a, b) => a[0].price - b[0].price);
+          const leftCol = leftGroups.flat();
+          const rightCol = rightGroups.flat();
+
+          // Fine-balance: move trailing items if columns differ by more than 1
+          while (leftCol.length - rightCol.length > 1)
+            rightCol.push(leftCol.pop());
+          while (rightCol.length - leftCol.length > 1)
+            leftCol.push(rightCol.pop());
 
           return (
             <PrintCategorySection key={category}>
               <PrintCategoryTitle>{category}</PrintCategoryTitle>
-              <PrintMenuList>
-                {itemsInSection.map((item) => (
-                  <PrintMenuItem key={item.id}>
-                    <PrintItemName>
-                      <PrintVegIndicator />
-                      {item.name}
-                    </PrintItemName>
-                    <PrintItemPrice>{formatCurrency(item.price)}</PrintItemPrice>
-                  </PrintMenuItem>
-                ))}
-              </PrintMenuList>
+              <PrintMenuColumns>
+                <PrintMenuColumn>
+                  {leftCol.map((item) => (
+                    <PrintMenuItem key={item.id}>
+                      <PrintItemName>
+                        <PrintVegIndicator />
+                        {item.name}
+                      </PrintItemName>
+                      <PrintItemPrice>{formatCurrency(item.price)}</PrintItemPrice>
+                    </PrintMenuItem>
+                  ))}
+                </PrintMenuColumn>
+                <PrintMenuColumn>
+                  {rightCol.map((item) => (
+                    <PrintMenuItem key={item.id}>
+                      <PrintItemName>
+                        <PrintVegIndicator />
+                        {item.name}
+                      </PrintItemName>
+                      <PrintItemPrice>{formatCurrency(item.price)}</PrintItemPrice>
+                    </PrintMenuItem>
+                  ))}
+                </PrintMenuColumn>
+              </PrintMenuColumns>
             </PrintCategorySection>
           );
         })}
